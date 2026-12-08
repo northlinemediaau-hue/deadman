@@ -1,0 +1,8 @@
+# Bad input is rejected without failing the system.
+grace 500
+0 register motor 0 invalid
+0 register motor 100 ok
+0 register motor 100 duplicate
+0 register this-name-is-far-too-long-to-be-accepted 100 invalid
+0 beat ghost unknown
+0 check feed

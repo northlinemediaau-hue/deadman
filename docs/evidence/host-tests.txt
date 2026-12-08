@@ -1,0 +1,30 @@
+# Output of the host tests of this project (13 scenario files, register tests, protocol tests, 14 model tests).
+# Only the project's own test programs print here. Built with -std=c11 -Wall -Wextra -Werror.
+
+ok   tests/vectors/death.dmv (4 steps)
+ok   tests/vectors/first_overdue_is_blamed.dmv (3 steps)
+ok   tests/vectors/goodbye.dmv (7 steps)
+ok   tests/vectors/goodbye_too_late.dmv (3 steps)
+ok   tests/vectors/healthy.dmv (7 steps)
+ok   tests/vectors/interval_limit.dmv (7 steps)
+ok   tests/vectors/invalid.dmv (6 steps)
+ok   tests/vectors/late_beat.dmv (3 steps)
+ok   tests/vectors/missed.dmv (9 steps)
+ok   tests/vectors/required_absent.dmv (4 steps)
+ok   tests/vectors/required_present.dmv (4 steps)
+ok   tests/vectors/same_deadline.dmv (3 steps)
+ok   tests/vectors/table_full.dmv (38 steps)
+ok   i6300esb register tests
+deadman: OK, feeding the watchdog
+program                          interval_ms  since_beat_ms  state
+motor                                    100             20  ok
+logger                                  1000             60  ok
+planner                                    -              -  required, not yet registered
+deadman: STARVING, 'motor' missed its deadline
+program                          interval_ms  since_beat_ms  state
+motor                                    100            101  FAILED
+logger                                  1000            141  ok
+planner                                    -              -  required, not yet registered
+test_proto: all passed
+
+python model tests: Ran 14 tests, OK

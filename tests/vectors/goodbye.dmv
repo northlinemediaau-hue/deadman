@@ -1,0 +1,9 @@
+# A clean unregister removes the obligation; the name can be used again.
+grace 500
+0 register logger 100 ok
+50 unregister logger ok
+50 next none
+5000 check feed
+5000 register logger 100 ok
+5001 unregister nobody unknown
+5001 died nobody unknown

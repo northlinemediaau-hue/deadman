@@ -1,0 +1,39 @@
+# Excerpt of the v2 real run: workers check in, no reset; logger hangs, guest resets, reset cause reported after reboot, disarm on exit
+# Only lines printed by deadmand, the demo workers and the test scripts. Text of the operating system,
+# its tools and the firmware is not copied. Lines in [brackets] are markers added by the author.
+# 1 project line(s) were broken up by two programs printing at once on the serial line and are left out.
+
+AUTORUN-BEGIN real boot=1
+deadmand: watchdog armed, timeout about 4000 ms
+deadmand: serving /dev/deadman: mode 0660, timeout 4000 ms, tick 100 ms, grace 5000 ms, 1 required
+deadmand: registered 'motor', interval 200 ms, required
+motor: registered, interval 200 ms, required
+deadmand: registered 'ui', interval 500 ms
+ui: registered, interval 500 ms
+deadmand: registered 'logger', interval 1000 ms
+logger: registered, interval 1000 ms
+=== healthy phase: all three workers beat, watchdog armed with 4 s timeout
+healthy check 0
+deadman: OK, feeding the watchdog
+healthy check 1
+deadman: OK, feeding the watchdog
+healthy check 2
+deadman: OK, feeding the watchdog
+healthy check 3
+deadman: OK, feeding the watchdog
+=== healthy phase over (about 23 s without a reset); logger hangs soon
+logger: hanging now (no more beats)
+deadmand: program 'logger' missed its deadline: STOPPED feeding the watchdog; the machine resets in at most 4000 ms
+motor: beat failed: Operation canceled
+ui: beat failed: Operation canceled
+[guest reset observed: firmware banner printed again]
+AUTORUN-BEGIN real boot=2 (after the reset)
+deadmand: 6300ESB found, registers at physical 0xfebd3000
+deadmand: the previous reset was caused by the watchdog
+deadmand: watchdog armed, timeout about 4000 ms
+deadman: OK, feeding the watchdog
+CHECK: the system log has the deadmand line: the previous reset was caused by the watchdog
+=== stopping deadmand with SIGTERM (disarm requested)
+deadmand: stopped by signal, watchdog disarmed
+still alive 12 s after the disarm
+AUTORUN-END real

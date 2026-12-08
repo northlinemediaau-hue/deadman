@@ -1,0 +1,13 @@
+# Excerpt of the v2 start without the watchdog device: deadmand refuses to start
+# Only lines printed by deadmand, the demo workers and the test scripts. Text of the operating system,
+# its tools and the firmware is not copied. Lines in [brackets] are markers added by the author.
+# 0 project line(s) were broken up by two programs printing at once on the serial line and are left out.
+
+AUTORUN-BEGIN nodevice
+=== is the watchdog device (vendor 8086, device 25ab) on the PCI bus?
+NODEVICE: device 8086/25ab not present, as intended
+=== deadmand with the real device requested
+deadmand: no PCI device 8086:25ab found (start QEMU with -device i6300esb, or use --dry-run)
+NODEVICE: deadmand exit status 1
+NODEVICE: /dev/deadman was not created
+AUTORUN-END nodevice

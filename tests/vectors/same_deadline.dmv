@@ -1,0 +1,6 @@
+# Two deadlines fall on the same millisecond: the name that sorts first is
+# blamed, whatever order the two registered in.
+grace 500
+0 register zulu 100 ok
+0 register alpha 100 ok
+200 check starve alpha missed

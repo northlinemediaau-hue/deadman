@@ -1,0 +1,5 @@
+# A late check-in does not undo a missed deadline, even if no timer ran between.
+grace 500
+0 register motor 100 ok
+150 beat motor failed
+150 check starve motor missed

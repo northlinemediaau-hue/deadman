@@ -1,0 +1,9 @@
+# Two clients that check in on time keep the watchdog fed.
+grace 500
+0 register motor 100 ok
+0 register sensor 250 ok
+0 next 100
+100 beat motor ok
+200 beat motor ok
+250 beat sensor ok
+250 check feed

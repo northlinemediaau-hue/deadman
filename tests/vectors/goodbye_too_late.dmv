@@ -1,0 +1,5 @@
+# Saying goodbye after the deadline does not hide the miss.
+grace 500
+0 register logger 100 ok
+101 unregister logger failed
+101 check starve logger missed

@@ -1,0 +1,5 @@
+# Both are overdue when first checked: the one that was due first is reported.
+grace 500
+0 register slow 300 ok
+0 register fast 100 ok
+1000 check starve fast missed

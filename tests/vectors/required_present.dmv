@@ -1,0 +1,7 @@
+# A required client registers within the grace time and may not leave.
+grace 500
+require motor
+400 register motor 200 ok
+400 unregister motor required
+600 beat motor ok
+700 check feed

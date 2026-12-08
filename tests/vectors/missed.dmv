@@ -1,0 +1,11 @@
+# On the deadline is on time; one millisecond later is a failure, and it latches.
+grace 500
+0 register motor 100 ok
+100 beat motor ok
+200 check feed
+201 check starve motor missed
+201 beat motor failed
+201 register other 100 failed
+201 unregister motor failed
+201 next none
+9999 check starve motor missed

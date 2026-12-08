@@ -1,0 +1,6 @@
+# A connection that closes without a goodbye fails at once.
+grace 500
+0 register motor 100 ok
+10 died motor ok
+10 check starve motor died
+10 died motor failed

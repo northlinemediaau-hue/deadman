@@ -1,0 +1,7 @@
+# A required client that never shows up (crashed during boot) is a failure.
+grace 500
+require motor
+0 next 500
+500 check feed
+501 check starve motor absent
+501 register motor 100 failed

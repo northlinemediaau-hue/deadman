@@ -1,0 +1,38 @@
+# Excerpt of the v2 gate check: device present, deadmand arms and disarms it, node permissions, malformed messages
+# Only lines printed by deadmand, the demo workers and the test scripts. Text of the operating system,
+# its tools and the firmware is not copied. Lines in [brackets] are markers added by the author.
+# 0 project line(s) were broken up by two programs printing at once on the serial line and are left out.
+
+AUTORUN-BEGIN gate
+=== is the watchdog device (vendor 8086, device 25ab) on the PCI bus?
+GATE: device 8086/25ab present
+=== deadmand with the real device (--disarm-on-exit)
+deadmand: 6300ESB found, registers at physical 0xfebd3000
+deadmand: watchdog armed, timeout about 4000 ms
+deadmand: serving /dev/deadman: mode 0660, timeout 4000 ms, tick 100 ms, grace 5000 ms, 0 required
+deadman: OK, feeding the watchdog
+=== test_target: node permissions and malformed messages
+test_target: node permission bits are 0660
+test_target: node has the expected permission bits                      ok
+test_target: others have no access to the node                          ok
+test_target: register, claims 40 bytes, header only: EINVAL             ok
+test_target: register, claims 40 bytes, 10 sent: EINVAL                 ok
+test_target: register, claims 4 GB, 10 sent: EINVAL                     ok
+test_target: register, claims 39 bytes, 39 sent: EINVAL                 ok
+test_target: state, buffer of 4 bytes: EINVAL                           ok
+test_target: nothing was registered by the refused messages             ok
+deadmand: registered 'rawtest', interval 5000 ms
+test_target: register, 40 bytes claimed and sent: accepted              ok
+test_target: beat after that works                                      ok
+deadmand: 'rawtest' said goodbye
+test_target: goodbye works                                              ok
+deadmand: registered 'libclient', interval 5000 ms
+deadmand: 'libclient' said goodbye
+test_target: an ordinary library client still works                     ok
+test_target: all passed
+test_target exit status 0
+deadman: OK, feeding the watchdog
+=== stopping deadmand with SIGTERM (disarm requested)
+deadmand: stopped by signal, watchdog disarmed
+still alive 6 s after the disarm
+AUTORUN-END gate

@@ -1,0 +1,40 @@
+# The 33rd client does not fit: the table holds 32. A freed slot can be reused.
+grace 500
+0 register c00 1000 ok
+0 register c01 1000 ok
+0 register c02 1000 ok
+0 register c03 1000 ok
+0 register c04 1000 ok
+0 register c05 1000 ok
+0 register c06 1000 ok
+0 register c07 1000 ok
+0 register c08 1000 ok
+0 register c09 1000 ok
+0 register c10 1000 ok
+0 register c11 1000 ok
+0 register c12 1000 ok
+0 register c13 1000 ok
+0 register c14 1000 ok
+0 register c15 1000 ok
+0 register c16 1000 ok
+0 register c17 1000 ok
+0 register c18 1000 ok
+0 register c19 1000 ok
+0 register c20 1000 ok
+0 register c21 1000 ok
+0 register c22 1000 ok
+0 register c23 1000 ok
+0 register c24 1000 ok
+0 register c25 1000 ok
+0 register c26 1000 ok
+0 register c27 1000 ok
+0 register c28 1000 ok
+0 register c29 1000 ok
+0 register c30 1000 ok
+0 register c31 1000 ok
+0 register c32 1000 full
+0 register c00 1000 duplicate
+10 unregister c05 ok
+10 register c32 1000 ok
+10 register c33 1000 full
+10 check feed

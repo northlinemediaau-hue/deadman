@@ -1,0 +1,177 @@
+# Excerpt of the v2 dry run: T1 demo, T2 crash, T3 dup, T4 forked child, T5 chunked read, T6 target checks, T7 bad numbers, T8 close-on-exec
+# Only lines printed by deadmand, the demo workers and the test scripts. Text of the operating system,
+# its tools and the firmware is not copied. Lines in [brackets] are markers added by the author.
+# 0 project line(s) were broken up by two programs printing at once on the serial line and are left out.
+
+AUTORUN-BEGIN dry
+=== T1 demo.sh --dry-run (three workers, logger hangs)
+== starting deadmand --dry-run (timeout 4 s, tick 100 ms)
+deadmand: dry run: no hardware watchdog is used
+deadmand: dry run: would arm the watchdog, timeout 4000 ms
+deadmand: serving /dev/deadman: mode 0660, timeout 4000 ms, tick 100 ms, grace 5000 ms, 1 required, dry run
+deadmand: dry run: feed #1 (not written)
+== three workers register (motor is required; logger will hang after 6 s)
+deadmand: registered 'motor', interval 200 ms, required
+logger: registered, interval 1000 ms
+== status while all is healthy
+deadman: OK, feeding the watchdog
+program                          interval_ms  since_beat_ms  state
+motor                                    200             56  ok
+ui                                       500            103  ok
+logger                                  1000             25  ok
+== waiting for logger to hang (about 5 s)
+deadmand: dry run: feed #50 (not written)
+logger: hanging now (no more beats)
+deadmand: program 'logger' missed its deadline: STOPPED feeding the watchdog; the machine resets in at most 4000 ms (dry run: nothing will reset)
+motor: beat failed: Operation canceled
+ui: beat failed: Operation canceled
+== status after the hang
+deadman: STARVING, 'logger' missed its deadline
+program                          interval_ms  since_beat_ms  state
+motor                                    200            390  OVERDUE
+ui                                       500            453  ok
+logger                                  1000           1312  FAILED
+== deadmand has named the program above. Without a goodbye the feed
+== has stopped; the watchdog expires 4 s after the last feed.
+deadmand: dry run: the hardware watchdog would have expired now (4000 ms after the last feed); the machine would reset
+== (dry run only reaches this line) cleaning up
+deadmand: exiting; the watchdog is left armed and will reset the machine
+=== T1 end
+=== T2 worker crashes (abort) after 2 s
+deadmand: dry run: no hardware watchdog is used
+deadmand: dry run: would arm the watchdog, timeout 4000 ms
+deadmand: serving /dev/deadman: mode 0660, timeout 4000 ms, tick 100 ms, grace 5000 ms, 0 required, dry run
+deadmand: dry run: feed #1 (not written)
+deadmand: registered 'steady', interval 500 ms
+steady: registered, interval 500 ms
+deadmand: registered 'crasher', interval 500 ms
+crasher: registered, interval 500 ms
+crasher: crashing now
+deadmand: 'crasher' closed /dev/deadman without goodbye
+deadmand: program 'crasher' died without saying goodbye: STOPPED feeding the watchdog; the machine resets in at most 4000 ms (dry run: nothing will reset)
+steady: beat failed: Operation canceled
+deadman: STARVING, 'crasher' died without saying goodbye
+program                          interval_ms  since_beat_ms  state
+steady                                   500           2932  OVERDUE
+crasher                                  500           3103  DIED
+deadmand: exiting; the watchdog is left armed and will reset the machine
+=== T2 end
+=== T3 worker crashes while using a dup()ed descriptor
+deadmand: dry run: no hardware watchdog is used
+deadmand: dry run: would arm the watchdog, timeout 4000 ms
+deadmand: serving /dev/deadman: mode 0660, timeout 4000 ms, tick 100 ms, grace 5000 ms, 0 required, dry run
+deadmand: dry run: feed #1 (not written)
+deadmand: registered 'dupper', interval 500 ms
+dupper: registered, interval 500 ms
+dupper: using a dup()ed descriptor
+dupper: crashing now
+deadmand: 'dupper' closed /dev/deadman without goodbye
+deadmand: program 'dupper' died without saying goodbye: STOPPED feeding the watchdog; the machine resets in at most 4000 ms (dry run: nothing will reset)
+deadman: STARVING, 'dupper' died without saying goodbye
+program                          interval_ms  since_beat_ms  state
+dupper                                   500           3161  DIED
+deadmand: exiting; the watchdog is left armed and will reset the machine
+=== T3 end
+=== T4 parent crashes but a forked child still holds the descriptor
+deadmand: dry run: no hardware watchdog is used
+deadmand: dry run: would arm the watchdog, timeout 4000 ms
+deadmand: serving /dev/deadman: mode 0660, timeout 4000 ms, tick 100 ms, grace 5000 ms, 0 required, dry run
+deadmand: dry run: feed #1 (not written)
+deadmand: registered 'parent', interval 500 ms
+parent: registered, interval 500 ms
+parent: child 876567 holds the descriptor too
+parent: crashing now
+deadmand: program 'parent' missed its deadline: STOPPED feeding the watchdog; the machine resets in at most 4000 ms (dry run: nothing will reset)
+deadman: STARVING, 'parent' missed its deadline
+program                          interval_ms  since_beat_ms  state
+parent                                   500           3178  FAILED
+deadmand: exiting; the watchdog is left armed and will reset the machine
+=== T4 end
+=== T5 status read in small chunks (dd bs=16)
+deadmand: dry run: no hardware watchdog is used
+deadmand: dry run: would arm the watchdog, timeout 4000 ms
+deadmand: serving /dev/deadman: mode 0660, timeout 4000 ms, tick 100 ms, grace 5000 ms, 0 required, dry run
+deadmand: dry run: feed #1 (not written)
+deadmand: registered 'steady', interval 500 ms
+steady: registered, interval 500 ms
+deadman: OK, feeding the watchdog
+program                          interval_ms  since_beat_ms  state
+steady                                   500            155  ok
+deadmand: exiting; the watchdog is left armed and will reset the machine
+steady: beat failed: No such process
+=== T5 end
+=== T6 node permissions and malformed messages (test_target), mode 0600
+deadmand: dry run: no hardware watchdog is used
+deadmand: dry run: would arm the watchdog, timeout 4000 ms
+deadmand: serving /dev/deadman: mode 0600, timeout 4000 ms, tick 100 ms, grace 5000 ms, 0 required, dry run
+deadmand: dry run: feed #1 (not written)
+test_target: node permission bits are 0600
+test_target: node has the expected permission bits                      ok
+test_target: others have no access to the node                          ok
+test_target: register, claims 40 bytes, header only: EINVAL             ok
+test_target: register, claims 40 bytes, 10 sent: EINVAL                 ok
+test_target: register, claims 4 GB, 10 sent: EINVAL                     ok
+test_target: register, claims 39 bytes, 39 sent: EINVAL                 ok
+test_target: state, buffer of 4 bytes: EINVAL                           ok
+test_target: nothing was registered by the refused messages             ok
+deadmand: registered 'rawtest', interval 5000 ms
+test_target: register, 40 bytes claimed and sent: accepted              ok
+test_target: beat after that works                                      ok
+deadmand: 'rawtest' said goodbye
+test_target: goodbye works                                              ok
+deadmand: registered 'libclient', interval 5000 ms
+deadmand: 'libclient' said goodbye
+test_target: an ordinary library client still works                     ok
+test_target: all passed
+test_target exit status 0
+deadmand: exiting; the watchdog is left armed and will reset the machine
+=== T6 end
+=== T7 numbers on the command line must be refused (expected exit status 2)
+--- deadmand --dry-run --grace abc
+deadmand: bad value 'abc' for --grace (whole decimal number, at most 4294967295)
+usage: deadmand [--dry-run] [--timeout MS] [--tick MS] [--grace MS] [--require NAME]... [--path PATH] [--mode OCTAL] [--disarm-on-exit]
+T7 exit status 2
+--- deadmand --dry-run --timeout 5000x
+deadmand: bad value '5000x' for --timeout (whole decimal number, at most 4294967295)
+usage: deadmand [--dry-run] [--timeout MS] [--tick MS] [--grace MS] [--require NAME]... [--path PATH] [--mode OCTAL] [--disarm-on-exit]
+T7 exit status 2
+--- deadmand --dry-run --tick 0
+deadmand: --timeout must be at least 4 times --tick
+T7 exit status 2
+--- deadmand --dry-run --tick -5
+deadmand: bad value '-5' for --tick (whole decimal number, at most 4294967295)
+usage: deadmand [--dry-run] [--timeout MS] [--tick MS] [--grace MS] [--require NAME]... [--path PATH] [--mode OCTAL] [--disarm-on-exit]
+T7 exit status 2
+--- deadmand --dry-run --timeout 99999999999
+deadmand: bad value '99999999999' for --timeout (whole decimal number, at most 4294967295)
+usage: deadmand [--dry-run] [--timeout MS] [--tick MS] [--grace MS] [--require NAME]... [--path PATH] [--mode OCTAL] [--disarm-on-exit]
+T7 exit status 2
+--- deadmand --dry-run --mode 999
+deadmand: bad value '999' for --mode (whole octal number, at most 511)
+usage: deadmand [--dry-run] [--timeout MS] [--tick MS] [--grace MS] [--require NAME]... [--path PATH] [--mode OCTAL] [--disarm-on-exit]
+T7 exit status 2
+--- deadmand --dry-run --mode 1000
+deadmand: bad value '1000' for --mode (whole octal number, at most 511)
+usage: deadmand [--dry-run] [--timeout MS] [--tick MS] [--grace MS] [--require NAME]... [--path PATH] [--mode OCTAL] [--disarm-on-exit]
+T7 exit status 2
+--- deadmand --dry-run --timeout 4000000000 --tick 1100000000
+deadmand: --timeout must be at least 4 times --tick
+T7 exit status 2
+=== T7 end
+=== T8 parent crashes, its child started another program (close-on-exec)
+deadmand: dry run: no hardware watchdog is used
+deadmand: dry run: would arm the watchdog, timeout 4000 ms
+deadmand: serving /dev/deadman: mode 0660, timeout 4000 ms, tick 100 ms, grace 5000 ms, 0 required, dry run
+deadmand: dry run: feed #1 (not written)
+deadmand: registered 'execparent', interval 500 ms
+execparent: registered, interval 500 ms
+execparent: child 1175576 started another program (descriptor is close-on-exec)
+execparent: crashing now
+deadmand: 'execparent' closed /dev/deadman without goodbye
+deadmand: program 'execparent' died without saying goodbye: STOPPED feeding the watchdog; the machine resets in at most 4000 ms (dry run: nothing will reset)
+deadman: STARVING, 'execparent' died without saying goodbye
+program                          interval_ms  since_beat_ms  state
+execparent                               500           3168  DIED
+deadmand: exiting; the watchdog is left armed and will reset the machine
+=== T8 end
+AUTORUN-END dry
