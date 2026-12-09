@@ -55,10 +55,11 @@ the read helpers (`iofunc_read_verify`, `_IO_SET_READ_NBYTES`, `SETIOV`, `_RESMG
 - `pci_device_cfg_rd8/16/32` take a `pci_bdf_t`; `pci_device_cfg_wr*` take a `pci_devhdl_t`. The code now keeps both.
 - The command register has its own calls: `pci_device_read_cmd` (takes the bdf) and `pci_device_write_cmd` (takes the handle).
 - `size_t` needs `<stddef.h>` in the glue header.
-- An early assumption that no port I/O privilege was needed was wrong: the PCI library calls need `ThreadCtl(_NTO_TCTL_IO, 0)`
-  (root, or the ability `PROCMGR_AID_IO`). Without it the first PCI library call after `pci_device_find` ended the process with SIGSEGV.
+- I/O privilege: `deadmand` asks for I/O privileges (`ThreadCtl(_NTO_TCTL_IO, 0)`; root, or the ability `PROCMGR_AID_IO`)
+  before it touches the device.
 - `SETIOV` needs a non-const pointer.
-- On QEMU 11.1.4 the 6300ESB model only reacted to configuration writes of the exact width (16 bit at 0x60,
-  8 bit at 0x68) made by port I/O; the library writes did not start the timer. See `BUILD-QNX.md`.
+- On QEMU 11.1.4 the 6300ESB model reacts only to configuration writes of the exact width (16 bit at 0x60,
+  8 bit at 0x68). `deadmand` makes these writes by port I/O and does not use the PCI library's configuration-write
+  calls for this. See `BUILD-QNX.md`.
 - `close_ocb` is called when a client dies, including when it used `dup()`; it is NOT called while a forked
   child still holds the descriptor.

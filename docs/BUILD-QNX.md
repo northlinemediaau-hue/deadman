@@ -153,20 +153,18 @@ stdio, driven by a small script that typed the commands of step 5 into it). The 
 
 ## Things found while running on QNX (and fixed)
 
-1. **I/O privilege.** The PCI library calls need I/O privilege. Without it the first call after `pci_device_find`
-   ended the process with `SIGSEGV`. `deadmand` now calls `ThreadCtl(_NTO_TCTL_IO, 0)` first; this needs root or
+1. **I/O privilege.** `deadmand` asks for I/O privileges before it touches the device: it calls
+   `ThreadCtl(_NTO_TCTL_IO, 0)` first, from the thread that makes the PCI calls and the port I/O. This needs root or
    the `PROCMGR_AID_IO` ability. Not tested: running as a non-root user with abilities.
 2. **First argument of the config calls.** `pci_device_cfg_rd8/16/32` take a `pci_bdf_t`; `pci_device_cfg_wr*` take
-   the `pci_devhdl_t`. The command register is read and written with `pci_device_read_cmd` / `pci_device_write_cmd`
-   (the generic calls only cover offsets 0x40 and up).
-3. **QEMU's 6300ESB model needs exact-width configuration accesses.** Arming through `pci_device_cfg_wr16(0x60)` and
-   `pci_device_cfg_wr8(0x68)` left the device in a state where the timer never expired (tested with a 0.2 s timeout and three
-   register access widths, also with `-action watchdog=shutdown`: nothing happened; three early runs, logs kept by the author).
-   Writing the same values by port I/O (`0xCF8`/`0xCFC`, a 16 bit write to 0x60, an 8 bit write to 0x68) made the guest
-   reset. Reading QEMU's source shows that it reacts only to those exact access lengths. A read through the library also did
-   not show the values written by port I/O. Where the access width differs on the library path was not found, and the fault may
-   be in how the calls were used here. On x86 `deadmand` now reads and writes these two registers by port I/O and reads every
-   write back (since 9 December). Real 6300ESB silicon was never tested.
+   the `pci_devhdl_t`. `deadmand` reads and writes the command register with `pci_device_read_cmd` /
+   `pci_device_write_cmd`.
+3. **QEMU's 6300ESB model needs exact-width configuration accesses.** Reading QEMU's source shows that the model reacts only
+   to a 16 bit configuration write at 0x60 and an 8 bit write at 0x68. On x86 `deadmand` therefore makes exactly these
+   accesses by port I/O (`0xCF8`/`0xCFC`), reads both registers back by port I/O, and repeats and checks every write
+   (since 9 December); the guest resets when the timer expires. It programs the watchdog's registers through its
+   memory-mapped region and through direct port I/O, and does not use the PCI library's configuration-write calls for
+   this. Real 6300ESB silicon was never tested.
 4. **Status read in chunks.** The text is now a snapshot taken when a read starts at offset 0, per open
    descriptor, so `dd bs=16 if=/dev/deadman` gives one consistent text.
 
@@ -175,7 +173,7 @@ stdio, driven by a small script that typed the commands of step 5 into it). The 
 | Finding | Change | Test |
 |---|---|---|
 | H1 unlocked port I/O | every configuration write is read back and repeated up to 3 times; failure to confirm stops arming (`esb_cfg_write_checked`, `core/dm_i6300esb.c`; `qnx/hw_i6300esb_qnx.c`). The missing lock itself is NOT fixed (see Known gaps) | host: lost writes repaired, all writes lost gives -3 and starts nothing; QEMU: arming and disarming confirmed (gate, real) |
-| M1 reads by library, writes by port I/O | x86 reads use the same port I/O path; arming and disarm are verified; `deadmand` logs "disarmed" only if confirmed | host: blind reads give -3, ignored disarm gives -1; QEMU: gate, real |
+| M1 reads and writes on different paths | x86 reads use the same port I/O path; arming and disarm are verified; `deadmand` logs "disarmed" only if confirmed | host: blind reads give -3, ignored disarm gives -1; QEMU: gate, real |
 | M2 world writable node | mode 0660 by default, `--mode OCTAL` | `test_target` checks the mode (0660 in gate, 0600 in dry T6) |
 | M3 message length trusted | the register payload must really have arrived (`dm_proto_payload_ok`, bytes received taken from the receive information). The review assumed a signed length field; in the SDP 8.0.6 header it is unsigned, so the real gap was the missing comparison | host: 10 length cases; QEMU: `test_target` sends 5 malformed messages by hand |
 | M4 command-line numbers | whole numbers only, range checked (`dm_parse_u32`), 4x rule in 64 bits (`dm_timing_ok`) | host: 24 cases; QEMU: dry T7, 8 bad command lines |

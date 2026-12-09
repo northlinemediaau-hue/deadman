@@ -147,8 +147,8 @@ int main(void)
                                 ESB_CONFIG_MASK) == 0);
     CHECK(esb_cfg_write_checked(&bus, 0x70, 1, 0x55, 0xff) == -1);
 
-    /* M1: reads that do not show the device state (as a library read did on
-     * the test setup) can no longer pass for a good arming. */
+    /* M1: reads that do not show the device state can no longer pass for a
+     * good arming. */
     memset(&d, 0, sizeof(d));
     d.blind_reads = 1;
     CHECK(esb_arm(&bus, 2000) == -3);

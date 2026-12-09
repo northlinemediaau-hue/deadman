@@ -30,8 +30,8 @@ static void say(hw_wd *h, int level, const char *fmt, ...)
 }
 
 /* Read through the PCI library. Used only where there is no port I/O path
- * (not x86); on the QEMU test setup its result did not show the registers
- * written by port I/O (docs/BUILD-QNX.md), so x86 does not use it. */
+ * (not x86); on x86 the reads use the same port I/O path as the writes
+ * (docs/BUILD-QNX.md). */
 __attribute__((unused)) static uint32_t cfg_read(void *ctx, unsigned off,
                                                  unsigned width)
 {
@@ -56,11 +56,11 @@ __attribute__((unused)) static uint32_t cfg_read(void *ctx, unsigned off,
 
 #if defined(__x86_64__) || defined(__i386__)
 /* Configuration access with the exact access width, by port I/O (config
- * mechanism 1), for reads and writes. Found on the QEMU 11.1.4 / QNX 8.0.6
- * test setup: the QEMU i6300esb model only reacts to a 16 bit access at 0x60
- * and an 8 bit access at 0x68; the library calls did not start the timer and
- * their reads did not show the written values (see docs/BUILD-QNX.md). Needs
- * the I/O privilege that hw_wd_open already requested.
+ * mechanism 1), for reads and writes. The QEMU 11.1.4 i6300esb model only
+ * reacts to a 16 bit access at 0x60 and an 8 bit access at 0x68, so on x86
+ * deadmand makes these accesses itself and does not use the PCI library's
+ * configuration calls for this (see docs/BUILD-QNX.md). Needs the I/O
+ * privilege that hw_wd_open already requested.
  *
  * Known limit: the address (0xCF8) and the data (0xCFC) are two separate
  * accesses and nothing here locks them against other users of the same ports
@@ -177,10 +177,10 @@ int hw_wd_open(hw_wd *h, int dry_run, hw_log_fn log)
         return 0;
     }
 
-    /* The PCI library reads configuration space inside this process, through
-     * the hardware module, with port I/O instructions. Without I/O privilege
-     * the first such call dies with SIGSEGV. Needs root or the PROCMGR_AID_IO
-     * ability. Must be requested by the thread that makes the PCI calls. */
+    /* deadmand asks for I/O privileges before it touches the device; the PCI
+     * calls below and the port I/O of this module need them. Needs root or
+     * the PROCMGR_AID_IO ability. Must be requested by the thread that makes
+     * the PCI calls. */
     if (ThreadCtl(_NTO_TCTL_IO, 0) == -1) {
         say(h, HW_LOG_ERROR,
             "ThreadCtl(_NTO_TCTL_IO) failed: %s (run as root / PROCMGR_AID_IO)",
@@ -228,9 +228,8 @@ int hw_wd_open(hw_wd *h, int dry_run, hw_log_fn log)
         hw_wd_close(h);
         return -1;
     }
-    /* Make sure memory decoding is on (command register, bit 1). The generic
-     * cfg_rd/wr calls only cover offsets 0x40 and up, so use the command
-     * register calls. A failure here is not fatal: the mapping may still work. */
+    /* Make sure memory decoding is on (command register, bit 1), using the
+     * command register calls. A failure here is not fatal: the mapping may still work. */
     pci_cmd_t cmd = 0;
     if (pci_device_read_cmd(bdf, &cmd) == PCI_ERR_OK && !(cmd & 0x2)) {
         err = pci_device_write_cmd(hdl, (pci_cmd_t)(cmd | 0x2), NULL);

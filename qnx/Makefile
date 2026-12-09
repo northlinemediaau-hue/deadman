@@ -1,5 +1,5 @@
 # Builds deadman for QNX 8.0 with qcc from the QNX SDP.
-#   source ~/qnx800/qnxsdp-env.sh      (Linux/macOS)   or qnxsdp-env.bat (Windows)
+#   source <sdp>/qnxsdp-env.sh      (Linux/macOS)   or qnxsdp-env.bat (Windows)
 #   make                               x86_64 (default)
 #   make VARIANT=gcc_ntoaarch64le      aarch64 little endian
 # Run with qcc 8.0.6 for gcc_ntox86_64 (see docs/BUILD-QNX.md); the aarch64 variant was not tried.

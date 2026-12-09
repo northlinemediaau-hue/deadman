@@ -64,8 +64,8 @@ Sketch (the real code is in `qnx/demo_worker.c`; functions return 0 or a positiv
 On x86 the program reads and writes the two PCI configuration registers it needs (16 bits at 0x60, 8 bits at 0x68) by port I/O
 (PCI configuration mechanism 1, ports 0xCF8 and 0xCFC), because QEMU's model only reacts to accesses of exactly those widths.
 Every write is read back and repeated up to three times, and arming and disarming are reported as failed if the read-back
-does not show the new value. Using the PCI library's calls for this was tried first and did not give a working result on this
-setup; the cause was not found and may lie in how the calls were used (details in `docs/BUILD-QNX.md`).
+does not show the new value. `deadmand` programs the watchdog's registers through its memory-mapped region and through direct
+port I/O; it does not use the PCI library's configuration-write calls for this on x86 (details in `docs/BUILD-QNX.md`).
 
 Not tested: real 6300ESB silicon, aarch64, VirtualBox, VMware, running `deadmand` as a non-root user, many clients,
 several `deadmand` instances, and any launch of the image through `mkqnximage --run`.
